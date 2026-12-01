@@ -23,8 +23,9 @@
 1. Resolve why the LEAF panel cannot see Preview-registered scenarios, then run each scenario and update its exact result. Do not mark any automated test as passed unless its execution is observed.
 2. If available, check the experience on Spectacles hardware for legibility and comfort; current evidence is from Lens Studio Preview only.
 3. Confirm asset/package usage rights from authoritative package sources; provenance was not independently confirmed.
-4. Record a public Preview video under three minutes, create a hosted repository, add its URL and the YouTube URL to Devpost, and submit before the deadline.
+4. Record a public Preview video under three minutes, add the YouTube URL and existing repository URL to Devpost, and submit before the deadline. Repository: https://github.com/aryanjaykadu/room-of-possible-futures.
 
 ## Safety and handling constraints
 
 Keep copy optional and non-prescriptive. Do not add health claims or personal data collection. Never read, request, create, or commit `spk_debug_key.pem`, tokens, `.mcp.json`, or `.codex/config.toml`. Never write to `Cache/` or commit `Support/`.
+

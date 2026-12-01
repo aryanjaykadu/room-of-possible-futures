@@ -17,4 +17,5 @@ See `devpost/verification-checklist.md` and `devpost/leaf-scenarios.md` for exac
 
 ## Local repository
 
-This repository is intended for the Lens project and submission materials. `.gitignore` excludes editor caches, Support, local preferences, MCP configuration, and signing keys. No remote has been configured and nothing has been pushed.
+This repository is intended for the Lens project and submission materials. `.gitignore` excludes editor caches, Support, local preferences, MCP configuration, and signing keys. Public GitHub repository: https://github.com/aryanjaykadu/room-of-possible-futures. The local `master` branch is pushed and tracks `origin/master`.
+
