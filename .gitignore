@@ -19,3 +19,8 @@ PluginsUserPreferences/
 .vscode/
 spk_debug_key.pem
 *.pem
+# Local editor and MCP artifacts
+.virtual-scene.json
+project.esproj.*.lock
+Plugins/
+agent/
