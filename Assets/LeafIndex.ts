@@ -4,6 +4,7 @@ import {CalmReflectionScenario} from "./CalmReflectionScenario"
 import {ConnectionReflectionScenario} from "./ConnectionReflectionScenario"
 import {CuriosityReflectionScenario} from "./CuriosityReflectionScenario"
 import {NoPersistenceScenario} from "./NoPersistenceScenario"
+import {ReleaseLightScenario} from "./ReleaseLightScenario"
 import {ResetToWelcomeScenario} from "./ResetToWelcomeScenario"
 import {WelcomeStateScenario} from "./WelcomeStateScenario"
 
@@ -16,6 +17,7 @@ export class LeafIndex extends BaseScriptComponent {
     {id: "room-of-possible-futures-connection", typename: ConnectionReflectionScenario.getTypeName()},
     {id: "room-of-possible-futures-curiosity", typename: CuriosityReflectionScenario.getTypeName()},
     {id: "room-of-possible-futures-reset", typename: ResetToWelcomeScenario.getTypeName()},
-    {id: "room-of-possible-futures-no-persistence", typename: NoPersistenceScenario.getTypeName()}
+    {id: "room-of-possible-futures-no-persistence", typename: NoPersistenceScenario.getTypeName()},
+    {id: "room-of-possible-futures-release-light", typename: ReleaseLightScenario.getTypeName()}
   ]
 }

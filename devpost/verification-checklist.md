@@ -15,11 +15,18 @@
 - [x] Reflection text read back at full opacity and scale 1 after each transition. Mid-transition frames were not captured, because tool latency exceeds the 0.38 s fade.
 - [x] Hover events fire on the buttons in Preview; temporary debug logging during development showed `hoverEnter` and `hoverExit`. The hover scale itself was not captured mid-hover.
 - [x] Source search found no storage, network, microphone, camera or location API use in `Assets/*.ts`.
-- [x] All six LEAF scenarios executed and passed in Preview, before and after the polish. See `leaf-scenarios.md`.
+- [x] All six original LEAF scenarios passed in Preview before and after the polish. After the "three lights" layer was added, all seven (including the new `release-light`) passed. See `leaf-scenarios.md`.
+- [x] Three lights layer (`PossibleFuturesLights.ts`):
+  - On welcome, three soft lights (blue, rose, amber) float above the card.
+  - Calm moves its light to centre. Its scale was sampled at 9.25, then 9.65, about 4 s apart, while the ring grew from 10.2 to 22.3 cm.
+  - Connection moves its light to centre. *Release a little light* sent it from y 0 to y 24.8 and z 4 to −37 within about 0.6 s, with sparks enabled, and a new light reappeared afterwards.
+  - Curiosity opens into nine wandering motes, positioned above the card.
+  - Back returns all three lights. Screenshots are in `devpost/screenshots/`.
+- [ ] Lens icon: Lens Studio's icon generator returned a connection error, probably because no one is signed in. Not set.
 - [ ] Spectacles hardware legibility, comfort, hand interaction, and whether the input-settle window feels natural.
 - [x] Public GitHub repository created and pushed: https://github.com/aryanjaykadu/room-of-possible-futures
 - [ ] Usable public demo video: **not recorded**. A prior capture test was of the wrong window and is not suitable.
-- [ ] Devpost submission: **not submitted**. The official Round 2 FAQ says old projects cannot be entered; this is a continuation of a pre-existing project.
+- [ ] Devpost submission: **not submitted yet**. The author has confirmed eligibility; see `hackathon-submission-checklist.md` for the remaining steps.
 
 ## Bugs found and fixed in this pass
 
@@ -32,4 +39,4 @@ Lens Studio Preview interaction is observed; real device interaction is not. On 
 
 ## Release status
 
-The Lens project and portfolio documentation are prepared, and the public repository is live. This pre-existing project is not eligible for the current round under its published FAQ. LEAF Preview checks pass; hardware behaviour is unverified, package/HDR provenance is uncertain, and no usable video was recorded.
+The Lens and the submission materials are prepared, and the public repository is live (new commits still need pushing). 7/7 LEAF Preview checks pass; hardware behaviour is unverified, package/HDR provenance is uncertain, and no usable video was recorded.

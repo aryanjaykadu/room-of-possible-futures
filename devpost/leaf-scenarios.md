@@ -2,7 +2,7 @@
 
 ## Authored scenarios
 
-The project registers these six Preview scenarios:
+The project registers these seven Preview scenarios:
 
 | ID | Purpose | Asset |
 |---|---|---|
@@ -12,6 +12,7 @@ The project registers these six Preview scenarios:
 | `room-of-possible-futures-curiosity` | Choose Curiosity and check matching reflection | `Assets/CuriosityReflectionScenario.ts` |
 | `room-of-possible-futures-reset` | Return from reflection to welcome | `Assets/ResetToWelcomeScenario.ts` |
 | `room-of-possible-futures-no-persistence` | Restart and check initial welcome state | `Assets/NoPersistenceScenario.ts` |
+| `room-of-possible-futures-release-light` | Choose Connection, release the light, and check that it rose more than 5 cm, a spark is visible, and Back stays available | `Assets/ReleaseLightScenario.ts` |
 
 Shared helpers/copy are in `Assets/RoomOfPossibleFuturesLeafScenarios.ts`; the index is `Assets/LeafIndex.ts`. After each simulated press the helpers wait 1000 ms, longer than the Lens's 0.8 s input-settle window (see `design-brief.md`), so the next press in a scenario counts.
 
@@ -23,14 +24,15 @@ An earlier session saw `list_leaf_scenarios` return `scenarios: []` for target `
 
 Each run returned `status: succeeded`, and the LEAF plugin log showed `Scenario <id> completed successfully.` in Preview 1.
 
-| ID | Run 1: before polish | Run 2: after polish and input-settle change |
-|---|---|---|
-| `room-of-possible-futures-welcome` | Pass | Pass |
-| `room-of-possible-futures-calm` | Pass | Pass |
-| `room-of-possible-futures-connection` | Pass | Pass |
-| `room-of-possible-futures-curiosity` | Pass | Pass |
-| `room-of-possible-futures-reset` | Pass | Pass |
-| `room-of-possible-futures-no-persistence` | Pass | Pass |
+| ID | Run 1: before polish | Run 2: after polish and input-settle change | Run 3: after the "three lights" layer |
+|---|---|---|---|
+| `room-of-possible-futures-welcome` | Pass | Pass | Pass |
+| `room-of-possible-futures-calm` | Pass | Pass | Pass |
+| `room-of-possible-futures-connection` | Pass | Pass | Pass |
+| `room-of-possible-futures-curiosity` | Pass | Pass | Pass |
+| `room-of-possible-futures-reset` | Pass | Pass | Pass |
+| `room-of-possible-futures-no-persistence` | Pass | Pass | Pass |
+| `room-of-possible-futures-release-light` | not yet authored | not yet authored | Pass |
 
 No scenario failed. The scenarios were not run on device (`onDevice: true`), because no Spectacles were paired.
 

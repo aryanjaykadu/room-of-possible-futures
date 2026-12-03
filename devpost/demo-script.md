@@ -1,27 +1,20 @@
-# Preview demo plan (target: 90 seconds; under 3 minutes)
+# Demo video script (target 90 s; hard limit under 3 minutes)
 
-Record the actual Lens Studio Preview after a final visual check. This is a script plan; no video has been recorded.
+Record on Spectacles if you can, because device footage is the strongest evidence. Otherwise record the Lens Studio Preview panel at full size. Voice-over lines are in quotes. Pause briefly after each pinch: presses within 0.8 s of a change are intentionally ignored.
 
-## Shots and narration
-
-**0:00–0:12 — Opening**  
-Show the live Preview panel. “Room of Possible Futures offers one small choice and a moment to consider a next step.”
-
-**0:12–0:25 — Welcome**  
-Hold on the title, welcome copy, three buttons, and privacy note. “Choose Calm, Connection, or Curiosity. Each is an invitation, never a prediction.”
-
-**0:25–0:55 — Choices**  
-Select each choice and show its corresponding reflection. “Each direction has its own short reflection and an optional next step.”
-
-**0:55–1:10 — Return**  
-Show the return action and the welcome state. “The choice is optional, and you can return whenever you like.”
-
-**1:10–1:25 — Close**  
-Show welcome and privacy note. “One small choice can make room for a next step.”
+| Time | Shot | Action | Voice-over |
+|---|---|---|---|
+| 0:00–0:08 | Room, Lens opening | Let the three lights rise into place | "Room of Possible Futures. Three small lights, three possible futures." |
+| 0:08–0:18 | Welcome card | Hold on the card and lights | "Calm, Connection, or Curiosity. A possibility, never a prediction." |
+| 0:18–0:38 | Calm | Pinch **Calm**; hold through one full swell (about 10 s) | "Calm brings its light forward. It swells and settles at its own pace, with no timer and no score." |
+| 0:38–0:44 | Back | Pinch **Back / start over** | "You can always come back." |
+| 0:44–1:05 | Connection | Pinch **Connection**, wait 2 s, then pinch **Release a little light**; follow the light up | "Connection: think of someone who makes life a little warmer. Release a little light into the room. Nothing is sent; it's just a gesture." |
+| 1:05–1:22 | Curiosity | Back, then pinch **Curiosity**; let 2–3 motes brighten in turn | "Curiosity opens into motes that wander around you, an invitation to notice one small thing that's really here." |
+| 1:22–1:30 | Close | Back to welcome | "Optional, private, and never saved. One small choice can make room for a next step." |
 
 ## Capture checklist
 
-- Record the Lens running in Lens Studio Preview with text readable.
-- Show each real choice response and the return action.
-- Keep the finished video under three minutes and upload it publicly to YouTube.
-- Add the actual video and repository URLs to the Devpost entry. Neither has been created yet.
+- [ ] Text is readable at the recorded resolution (1080p or higher).
+- [ ] Every interaction shown is real (no edited UI).
+- [ ] Under 3 minutes; uploaded publicly to YouTube (or as the rules require); link added to Devpost.
+- [ ] If recorded in Preview, say so in the description.

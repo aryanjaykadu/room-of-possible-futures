@@ -8,6 +8,7 @@ import {System3} from "UIKit.lspkg/Scripts/Themes/System-3.0/System3"
 import {ThemeService} from "UIKit.lspkg/Scripts/Themes/ThemeService"
 import {RoundedRectangle} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
 import {createChildSceneObjectWithParentLayer} from "UIKit.lspkg/Scripts/Utility/SceneUtilities"
+import {FUTURE_COLORS, PossibleFuturesLights} from "./PossibleFuturesLights"
 
 // Layout (centimeters). The panel sits 110 cm in front of the camera, slightly below eye level.
 const FOCAL_CM = 110
@@ -25,11 +26,7 @@ const WELCOME_ACCENT = new vec4(0.56, 0.8, 0.84, 1)
 
 type ChoiceName = "Calm" | "Connection" | "Curiosity"
 
-const ACCENTS: Record<ChoiceName, vec4> = {
-  Calm: new vec4(0.58, 0.76, 0.95, 1),
-  Connection: new vec4(0.95, 0.68, 0.66, 1),
-  Curiosity: new vec4(0.96, 0.81, 0.52, 1)
-}
+const ACCENTS: Record<ChoiceName, vec4> = FUTURE_COLORS
 
 const REFLECTIONS: Record<ChoiceName, string> = {
   Calm: "Let your shoulders soften.\nTake one easy breath at your own pace.\nThere is no rush to do anything else.",
@@ -151,6 +148,10 @@ export class CalmMomentFlow extends BaseScriptComponent {
   private panel!: SceneObject
   private choices!: SceneObject
   private reset!: SceneObject
+  private actions!: SceneObject
+  private actionsLayout!: FlexLayout
+  private release!: SceneObject
+  private lights!: PossibleFuturesLights
   private column!: FlexLayout
   private accent: vec4 = WELCOME_ACCENT
   private tweens: Tween[] = []
@@ -159,7 +160,11 @@ export class CalmMomentFlow extends BaseScriptComponent {
   onAwake(): void {
     ThemeService.getInstance().setTheme(System3)
     this.createEvent("OnStartEvent").bind(() => this.buildInterface())
-    this.createEvent("UpdateEvent").bind(() => this.stepTweens(getDeltaTime()))
+    this.createEvent("UpdateEvent").bind(() => {
+      const dt = getDeltaTime()
+      this.stepTweens(dt)
+      this.lights?.update(dt)
+    })
   }
 
   // ---------- Construction ----------
@@ -223,14 +228,24 @@ export class CalmMomentFlow extends BaseScriptComponent {
       () => this.showReflection("Curiosity"))
     choiceLayout.refreshChildren()
 
-    this.reset = this.addButton(contentRoot, "Return Action", "Back / start over", 16, "Secondary",
+    // Reflection actions share one row: Back always, plus "Release a little light" on Connection.
+    this.actions = child(contentRoot, "Reflection Actions", 0.1)
+    addFlexItem(this.actions, CONTENT_WIDTH_CM, BUTTON_HEIGHT_CM + 0.6)
+    this.actionsLayout = addRowLayout(this.actions, CONTENT_WIDTH_CM, BUTTON_HEIGHT_CM + 0.6, 1.0)
+    this.release = this.addButton(this.actions, "Release Light Button", "Release a little light", 14.5, "Prism",
+      () => this.lights.releaseLight())
+    this.reset = this.addButton(this.actions, "Return Action", "Back / start over", 13, "Secondary",
       () => this.showWelcome())
+    this.actionsLayout.refreshChildren()
+    this.actions.enabled = false
     this.reset.enabled = false
+    this.release.enabled = false
 
     addText(contentRoot, "Privacy Note", "Optional. Nothing is scored or saved.", 32, 500, TEXT_MUTED,
       CONTENT_WIDTH_CM, 2.8)
     column.refreshChildren()
 
+    this.lights = new PossibleFuturesLights(host)
     this.playEntrance()
   }
 
@@ -286,22 +301,30 @@ export class CalmMomentFlow extends BaseScriptComponent {
     // State switches immediately (keeps interaction responsive and testable); the visuals ease in.
     this.prompt.text = `${name.toUpperCase()}\n\n${REFLECTIONS[name]}`
     this.choices.enabled = false
+    this.actions.enabled = true
     this.reset.enabled = true
+    this.release.enabled = name === "Connection"
     this.relayout()
     this.playStateChange(ACCENTS[name])
+    this.lights.showFuture(name)
   }
 
   private showWelcome(): void {
     this.prompt.text = WELCOME_COPY
     this.choices.enabled = true
+    this.actions.enabled = false
     this.reset.enabled = false
+    this.release.enabled = false
     this.relayout()
     this.playStateChange(WELCOME_ACCENT)
+    this.lights.showWelcome()
   }
 
   /** The column only lays out enabled children, so rescan and lay out in the same frame. */
   private relayout(): void {
     this.stateChangedAt = getTime()
+    this.actionsLayout.refreshChildren()
+    this.actionsLayout.forceLayout()
     this.column.refreshChildren()
     this.column.forceLayout()
   }

@@ -4,11 +4,24 @@
 
 A person meets a compact, world-space reflection panel slightly below eye level. They choose Calm, Connection, or Curiosity. Each choice displays its own short reflection and optional next step. "A possibility, never a prediction." The welcome state offers the three choices and a privacy note; each reflection offers a return action.
 
+## Spatial signature: "Three lights"
+
+Three soft lights (pale blue, warm rose, amber) float in the room above and beyond the card. They sit 150 cm away and 17 cm above eye line, while the card is at 110 cm, so the lights read as part of the room rather than the UI. Each one is a possible future. Choosing a direction draws its light forward, and the other two step aside and fade.
+
+- **Calm:** the light swells over about 4 s and settles over about 6 s, a 10 s cycle, and a thin ring widens and fades with each cycle. Nothing is timed for the viewer, nothing is counted, and the copy still says "at your own pace".
+- **Connection:** the warm light rests with a slight pulse. *Release a little light* (optional) sends it drifting up and away with six sparks, and after 2.6 s a new light gently appears. Nothing is sent anywhere.
+- **Curiosity:** the light opens into nine motes that wander through a shallow 3D volume. Every 3.2 s a different one brightens, as if noticed.
+
+**Implementation:**
+
+- Each light is two camera-facing UIKit rounded rectangles made circular (a core and a soft halo), with a radial gradient on a normal blend mode. That reads as light on the additive display and needs no assets.
+- Each light eases toward a target position, size and opacity, with procedural float, swell and wander layered on top, so states interrupt each other without snapping.
+
 ## Spatial and interaction design
 
 - Specs target. A world-space UIKit panel (34 x 31 cm) is placed relative to the camera, 110 cm ahead and 8 cm below eye line.
 - A deep, slightly translucent card with a thin accent border sits behind light text, for contrast against changing surroundings.
-- Three large pinchable capsule choices (5 cm tall), followed by a return button that takes the same slot when a reflection is shown.
+- Three large pinchable capsule choices (5 cm tall). On a reflection they are replaced by an action row: Back always, plus *Release a little light* on Connection.
 - All content stays in the central view. The return action remains available on each reflection.
 - No voice input or environmental sensing is needed for this flow.
 
@@ -30,12 +43,13 @@ The experience is optional and choice-led. It does not request identifying detai
 
 ## Observed status
 
-Verified in Lens Studio Preview on 2026-12-03 after the polish:
+Verified in Lens Studio Preview on 2026-12-03:
 
-- the welcome state and each choice;
-- return to welcome, with the accent resetting to teal;
+- welcome with the three lights;
+- each choice and its light moment, including Release;
+- return to welcome;
 - the privacy note on every state;
 - a six-action sequence;
-- restart to welcome.
+- restart.
 
-All six LEAF scenarios pass in Preview. Comfort, legibility on the additive display, and how the hover feedback and input settle feel on Spectacles hardware remain unverified.
+All 7 LEAF scenarios pass in Preview. Comfort, legibility and light brightness on the additive display, and how the hover feedback and input settle feel on Spectacles hardware, remain unverified.
