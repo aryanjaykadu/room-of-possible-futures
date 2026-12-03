@@ -45,7 +45,8 @@ export function interactable(name: string): Interactable {
 export async function choose(name: string, expectedCopy: string): Promise<void> {
   const interactor = new DefaultLeafInteractor()
   await interactor.trigger(interactable(name))
-  await sleep(200)
+  // Longer than CalmMomentFlow's INPUT_SETTLE_S, so the next press in a scenario counts.
+  await sleep(1000)
   expect(promptText()).toBe(expectedCopy)
   expect(sceneObject("Direction Choices").enabled).toBe(false)
   expect(sceneObject("Return Action").enabled).toBe(true)

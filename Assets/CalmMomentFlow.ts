@@ -9,17 +9,67 @@ import {ThemeService} from "UIKit.lspkg/Scripts/Themes/ThemeService"
 import {RoundedRectangle} from "UIKit.lspkg/Scripts/Visuals/RoundedRectangle/RoundedRectangle"
 import {createChildSceneObjectWithParentLayer} from "UIKit.lspkg/Scripts/Utility/SceneUtilities"
 
+// Layout (centimeters). The panel sits 110 cm in front of the camera, slightly below eye level.
 const FOCAL_CM = 110
+const PANEL_DROP_CM = -8
 const PANEL_WIDTH_CM = 34
-const PANEL_HEIGHT_CM = 34
-const CONTENT_WIDTH_CM = 32
-const WHITE = new vec4(1, 1, 1, 1)
+const PANEL_HEIGHT_CM = 31
+const CONTENT_WIDTH_CM = 30
+const BUTTON_HEIGHT_CM = 5
+
+// Palette: calm, high-contrast light text on a deep, slightly translucent card.
+const TEXT_PRIMARY = new vec4(0.97, 0.97, 0.98, 1)
+const TEXT_MUTED = new vec4(0.82, 0.86, 0.89, 1)
+const CARD_COLOR = new vec4(0.08, 0.11, 0.15, 0.94)
+const WELCOME_ACCENT = new vec4(0.56, 0.8, 0.84, 1)
+
 type ChoiceName = "Calm" | "Connection" | "Curiosity"
+
+const ACCENTS: Record<ChoiceName, vec4> = {
+  Calm: new vec4(0.58, 0.76, 0.95, 1),
+  Connection: new vec4(0.95, 0.68, 0.66, 1),
+  Curiosity: new vec4(0.96, 0.81, 0.52, 1)
+}
 
 const REFLECTIONS: Record<ChoiceName, string> = {
   Calm: "Let your shoulders soften.\nTake one easy breath at your own pace.\nThere is no rush to do anything else.",
   Connection: "Think of someone who makes life feel a little warmer.\nIf it feels right, send them a kind note.\nA small hello can be enough.",
   Curiosity: "Notice one small thing around you.\nA color, a sound, a shape.\nLet it be interesting for a moment."
+}
+
+const WELCOME_COPY =
+  "Choose a direction for this moment.\n\nCalm, Connection, or Curiosity.\nA possibility, never a prediction."
+
+// Motion timings (seconds). Short and soft so state changes read clearly without drawing attention.
+const ENTRANCE_S = 0.6
+const STATE_FADE_S = 0.38
+const ACCENT_FADE_S = 0.45
+const HOVER_S = 0.14
+const HOVER_SCALE = 1.045
+const PRESS_SCALE = 0.97
+// A press must begin at least this long after a state change to count. After Back, a choice button
+// appears where the hand just pinched; without this, a lingering hand can select it by accident.
+const INPUT_SETTLE_S = 0.8
+
+function easeOutCubic(t: number): number {
+  const u = 1 - t
+  return 1 - u * u * u
+}
+
+function mixColor(a: vec4, b: vec4, t: number): vec4 {
+  return new vec4(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t, a.w + (b.w - a.w) * t)
+}
+
+function withAlpha(color: vec4, alpha: number): vec4 {
+  return new vec4(color.x, color.y, color.z, alpha)
+}
+
+/** A single running animation; `apply` receives eased progress in [0, 1]. */
+interface Tween {
+  key: string
+  elapsed: number
+  duration: number
+  apply: (t: number) => void
 }
 
 function child(parent: SceneObject, name: string, zOffset = 0): SceneObject {
@@ -50,7 +100,6 @@ function findCameraObject(): SceneObject | null {
   return null
 }
 
-
 function addFlexItem(object: SceneObject, width: number, height: number): FlexItem {
   const item = object.createComponent(FlexItem.getTypeName()) as FlexItem
   item.overrideWidth = width
@@ -60,54 +109,32 @@ function addFlexItem(object: SceneObject, width: number, height: number): FlexIt
   return item
 }
 
-function addText(parent: SceneObject, name: string, copy: string, fontSize: number,
-    width: number, height: number): Text {
+function addText(parent: SceneObject, name: string, copy: string, fontSize: number, weight: number,
+    color: vec4, width: number, height: number): Text {
   const object = child(parent, name, 0.12)
   addFlexItem(object, width, height)
 
   const text = object.createComponent("Component.Text") as Text
   text.text = copy
   text.size = fontSize
-  text.weight = fontSize >= 46 ? 700 : 500
+  text.weight = weight
   text.depthTest = true
   text.layoutRect = Rect.create(-width / 2, width / 2, -height / 2, height / 2)
   text.horizontalAlignment = HorizontalAlignment.Center
   text.verticalAlignment = VerticalAlignment.Center
   text.horizontalOverflow = HorizontalOverflow.Wrap
   text.textFill.mode = TextFillMode.Solid
-  text.textFill.color = WHITE
+  text.textFill.color = color
   return text
 }
 
-function addButton(parent: SceneObject, name: string, label: string, width: number,
-    height: number, callback: () => void, style: string): SceneObject {
-  const object = child(parent, `${name} Button`, 0.2)
-  addFlexItem(object, width, height)
-
-  const button = object.createComponent(Button.getTypeName()) as Button
-  button.size = new vec3(width, height, 1)
-  button.setVariant({theme: "System 3.0", shape: "Capsule", style})
-  addContentToElement(object, {
-    text: label,
-    textAlignment: TextAlignment.Center,
-    textSize: 42,
-    sizeOverride: new vec2(width, height)
-  })
-  button.initialize()
-  button.onTriggerUp.add(callback)
-  return object
-}
-
-function makeLayout(parent: SceneObject, name: string, width: number, height: number,
-    direction: FlexDirection, gap: number): FlexLayout {
-  const object = child(parent, name, 0.1)
+function addRowLayout(object: SceneObject, width: number, height: number, gap: number): FlexLayout {
   const layout = object.createComponent(FlexLayout.getTypeName()) as FlexLayout
   layout.onInitialized.add(() => {
     layout.width = width
     layout.height = height
-    layout.direction = direction
-    if (direction === FlexDirection.Row) layout.columnGap = gap
-    else layout.rowGap = gap
+    layout.direction = FlexDirection.Row
+    layout.columnGap = gap
     layout.justifyContent = FlexJustify.Center
     layout.alignItems = FlexAlign.Center
   })
@@ -117,13 +144,25 @@ function makeLayout(parent: SceneObject, name: string, width: number, height: nu
 @component
 export class CalmMomentFlow extends BaseScriptComponent {
   private prompt!: Text
+  private promptObject!: SceneObject
+  private eyebrow!: Text
+  private divider!: RoundedRectangle
+  private backdrop!: RoundedRectangle
+  private panel!: SceneObject
   private choices!: SceneObject
   private reset!: SceneObject
+  private column!: FlexLayout
+  private accent: vec4 = WELCOME_ACCENT
+  private tweens: Tween[] = []
+  private stateChangedAt = -1
 
   onAwake(): void {
     ThemeService.getInstance().setTheme(System3)
     this.createEvent("OnStartEvent").bind(() => this.buildInterface())
+    this.createEvent("UpdateEvent").bind(() => this.stepTweens(getDeltaTime()))
   }
+
+  // ---------- Construction ----------
 
   private buildInterface(): void {
     const cameraObject = findCameraObject()
@@ -132,95 +171,198 @@ export class CalmMomentFlow extends BaseScriptComponent {
       print("Room of Possible Futures: camera not found; using scene root placement.")
     }
 
-    const panel = child(host, "Possible Futures Panel")
-    panel.getTransform().setLocalPosition(new vec3(0, -8, -FOCAL_CM))
-    panel.createComponent("Component.Canvas")
+    this.panel = child(host, "Possible Futures Panel")
+    this.panel.getTransform().setLocalPosition(new vec3(0, PANEL_DROP_CM, -FOCAL_CM))
+    this.panel.createComponent("Component.Canvas")
 
-    const backdropObject = child(panel, "Backdrop Card", 0.05)
-    const backdrop = backdropObject.createComponent(RoundedRectangle.getTypeName()) as RoundedRectangle
-    backdrop.size = new vec2(PANEL_WIDTH_CM + 2, PANEL_HEIGHT_CM + 2)
-    backdrop.cornerRadius = 1.5
-    backdrop.backgroundColor = new vec4(0.16, 0.2, 0.25, 0.92)
-    backdrop.opacity = 0.9
-    backdrop.border = true
-    backdrop.borderSize = 0.05
-    backdrop.borderColor = new vec4(0.42, 0.6, 0.68, 1)
-    backdrop.initialize()
+    const backdropObject = child(this.panel, "Backdrop Card", 0.05)
+    this.backdrop = backdropObject.createComponent(RoundedRectangle.getTypeName()) as RoundedRectangle
+    this.backdrop.size = new vec2(PANEL_WIDTH_CM, PANEL_HEIGHT_CM)
+    this.backdrop.cornerRadius = 2.2
+    this.backdrop.backgroundColor = CARD_COLOR
+    this.backdrop.border = true
+    this.backdrop.borderSize = 0.09
+    this.backdrop.borderColor = withAlpha(WELCOME_ACCENT, 0.7)
+    this.backdrop.initialize()
 
-    const contentRoot = child(panel, "Reflection Layout", 0.1)
+    const contentRoot = child(this.panel, "Reflection Layout", 0.1)
     const column = contentRoot.createComponent(FlexLayout.getTypeName()) as FlexLayout
+    this.column = column
     column.onInitialized.add(() => {
-      column.width = PANEL_WIDTH_CM
-      column.height = PANEL_HEIGHT_CM
+      column.width = CONTENT_WIDTH_CM
+      column.height = PANEL_HEIGHT_CM - 3
       column.direction = FlexDirection.Column
-      column.rowGap = 0.5
+      column.rowGap = 0.9
       column.justifyContent = FlexJustify.Center
       column.alignItems = FlexAlign.Center
     })
 
-    const titleObject = child(contentRoot, "Title Row", 0.1)
-    addFlexItem(titleObject, CONTENT_WIDTH_CM, 3.5)
-    const title = titleObject.createComponent("Component.Text") as Text
-    title.text = "ROOM OF POSSIBLE FUTURES"
-    title.size = 40
-    title.weight = 700
-    title.depthTest = true
-    title.layoutRect = Rect.create(-CONTENT_WIDTH_CM / 2, CONTENT_WIDTH_CM / 2, -1.75, 1.75)
-    title.horizontalAlignment = HorizontalAlignment.Center
-    title.verticalAlignment = VerticalAlignment.Center
-    title.horizontalOverflow = HorizontalOverflow.Wrap
-    title.textFill.mode = TextFillMode.Solid
-    title.textFill.color = WHITE
+    // Eyebrow title: small, tracked-feeling caps in the accent colour; the prompt carries the weight.
+    this.eyebrow = addText(contentRoot, "Title Row", "ROOM OF POSSIBLE FUTURES", 36, 700, WELCOME_ACCENT,
+      CONTENT_WIDTH_CM, 2.8)
 
-    this.prompt = addText(contentRoot, "Reflection Text", this.welcomeCopy(), 39, CONTENT_WIDTH_CM, 14)
+    const dividerObject = child(contentRoot, "Title Divider", 0.1)
+    addFlexItem(dividerObject, 6, 0.16)
+    this.divider = dividerObject.createComponent(RoundedRectangle.getTypeName()) as RoundedRectangle
+    this.divider.size = new vec2(6, 0.16)
+    this.divider.cornerRadius = 0.08
+    this.divider.backgroundColor = withAlpha(WELCOME_ACCENT, 0.85)
+    this.divider.initialize()
+
+    this.prompt = addText(contentRoot, "Reflection Text", WELCOME_COPY, 46, 500, TEXT_PRIMARY,
+      CONTENT_WIDTH_CM, 12.5)
+    this.promptObject = this.prompt.getSceneObject()
+
     this.choices = child(contentRoot, "Direction Choices", 0.1)
-    addFlexItem(this.choices, CONTENT_WIDTH_CM, 4.5)
-    const choiceLayout = this.choices.createComponent(FlexLayout.getTypeName()) as FlexLayout
-    choiceLayout.onInitialized.add(() => {
-      choiceLayout.width = CONTENT_WIDTH_CM
-      choiceLayout.height = 4.5
-      choiceLayout.direction = FlexDirection.Row
-      choiceLayout.columnGap = 1
-      choiceLayout.justifyContent = FlexJustify.Center
-      choiceLayout.alignItems = FlexAlign.Center
-    })
-    addButton(this.choices, "Calm", "Calm", 8.5, 4.5, () => this.showReflection("Calm"), "Prism")
-    addButton(this.choices, "Connection", "Connection", 10, 4.5, () => this.showReflection("Connection"), "Prism")
-    addButton(this.choices, "Curiosity", "Curiosity", 8.5, 4.5, () => this.showReflection("Curiosity"), "Prism")
+    addFlexItem(this.choices, CONTENT_WIDTH_CM, BUTTON_HEIGHT_CM + 0.6)
+    const choiceLayout = addRowLayout(this.choices, CONTENT_WIDTH_CM, BUTTON_HEIGHT_CM + 0.6, 1.0)
+    this.addButton(this.choices, "Calm Button", "Calm", 8.4, "Prism", () => this.showReflection("Calm"))
+    this.addButton(this.choices, "Connection Button", "Connection", 10.6, "Prism",
+      () => this.showReflection("Connection"))
+    this.addButton(this.choices, "Curiosity Button", "Curiosity", 8.4, "Prism",
+      () => this.showReflection("Curiosity"))
     choiceLayout.refreshChildren()
 
-    this.reset = child(contentRoot, "Return Action", 0.1)
-    addFlexItem(this.reset, 16, 4.5)
-    const resetButton = this.reset.createComponent(Button.getTypeName()) as Button
-    resetButton.size = new vec3(16, 4.5, 1)
-    resetButton.setVariant({theme: "System 3.0", shape: "Capsule", style: "Secondary"})
-    addContentToElement(this.reset, {
-      text: "Back / start over",
-      textAlignment: TextAlignment.Center,
-      textSize: 40,
-      sizeOverride: new vec2(16, 4.5)
-    })
-    resetButton.initialize()
-    resetButton.onTriggerUp.add(() => this.showWelcome())
+    this.reset = this.addButton(contentRoot, "Return Action", "Back / start over", 16, "Secondary",
+      () => this.showWelcome())
     this.reset.enabled = false
 
-    addText(contentRoot, "Privacy Note", "Optional. Nothing is scored or saved.", 32, CONTENT_WIDTH_CM, 3.5)
+    addText(contentRoot, "Privacy Note", "Optional. Nothing is scored or saved.", 32, 500, TEXT_MUTED,
+      CONTENT_WIDTH_CM, 2.8)
     column.refreshChildren()
+
+    this.playEntrance()
   }
 
-  private welcomeCopy(): string {
-    return "Choose a direction for this moment.\n\nCalm, Connection, or Curiosity.\nA possibility, never a prediction."
+  private addButton(parent: SceneObject, objectName: string, label: string, width: number, style: string,
+      callback: () => void): SceneObject {
+    const object = child(parent, objectName, 0.2)
+    addFlexItem(object, width, BUTTON_HEIGHT_CM)
+
+    const button = object.createComponent(Button.getTypeName()) as Button
+    button.size = new vec3(width, BUTTON_HEIGHT_CM, 1)
+    button.setVariant({theme: "System 3.0", shape: "Capsule", style})
+    addContentToElement(object, {
+      text: label,
+      textAlignment: TextAlignment.Center,
+      textSize: 44,
+      sizeOverride: new vec2(width, BUTTON_HEIGHT_CM)
+    })
+    button.initialize()
+
+    // Gentle physical feedback on top of the theme's own hover/press styling.
+    const transform = object.getTransform()
+    const key = `scale:${objectName}`
+    const scaleTo = (target: number) => {
+      const from = transform.getLocalScale().x
+      this.startTween(key, HOVER_S, (t) => {
+        const s = from + (target - from) * t
+        transform.setLocalScale(new vec3(s, s, 1))
+      })
+    }
+    let pressCounts = false
+    button.onHoverEnter.add(() => scaleTo(HOVER_SCALE))
+    button.onHoverExit.add(() => scaleTo(1))
+    button.onTriggerDown.add(() => {
+      pressCounts = getTime() - this.stateChangedAt >= INPUT_SETTLE_S
+      scaleTo(PRESS_SCALE)
+    })
+    button.onTriggerUp.add(() => {
+      // Reset immediately: the button may be hidden by the callback before a tween could finish.
+      this.cancelTween(key)
+      transform.setLocalScale(vec3.one())
+      if (!pressCounts) return
+      pressCounts = false
+      callback()
+    })
+    button.onTriggerCanceled.add(() => scaleTo(1))
+    button.onTriggerEndOutside.add(() => scaleTo(1))
+    return object
   }
+
+  // ---------- State ----------
 
   private showReflection(name: ChoiceName): void {
+    // State switches immediately (keeps interaction responsive and testable); the visuals ease in.
     this.prompt.text = `${name.toUpperCase()}\n\n${REFLECTIONS[name]}`
     this.choices.enabled = false
     this.reset.enabled = true
+    this.relayout()
+    this.playStateChange(ACCENTS[name])
   }
 
   private showWelcome(): void {
-    this.prompt.text = this.welcomeCopy()
+    this.prompt.text = WELCOME_COPY
     this.choices.enabled = true
     this.reset.enabled = false
+    this.relayout()
+    this.playStateChange(WELCOME_ACCENT)
+  }
+
+  /** The column only lays out enabled children, so rescan and lay out in the same frame. */
+  private relayout(): void {
+    this.stateChangedAt = getTime()
+    this.column.refreshChildren()
+    this.column.forceLayout()
+  }
+
+  // ---------- Motion ----------
+
+  private playEntrance(): void {
+    const transform = this.panel.getTransform()
+    const rest = transform.getLocalPosition()
+    transform.setLocalScale(new vec3(0.96, 0.96, 1))
+    this.setPromptAlpha(0)
+    this.startTween("entrance", ENTRANCE_S, (t) => {
+      const s = 0.96 + 0.04 * t
+      transform.setLocalScale(new vec3(s, s, 1))
+      transform.setLocalPosition(new vec3(rest.x, rest.y - 0.8 * (1 - t), rest.z))
+      this.setPromptAlpha(t)
+    })
+  }
+
+  private playStateChange(targetAccent: vec4): void {
+    const promptTransform = this.promptObject.getTransform()
+    this.setPromptAlpha(0)
+    this.startTween("prompt", STATE_FADE_S, (t) => {
+      this.setPromptAlpha(t)
+      const s = 0.97 + 0.03 * t
+      promptTransform.setLocalScale(new vec3(s, s, 1))
+    })
+
+    const fromAccent = this.accent
+    this.accent = targetAccent
+    this.startTween("accent", ACCENT_FADE_S, (t) => {
+      const c = mixColor(fromAccent, targetAccent, t)
+      this.eyebrow.textFill.color = c
+      this.divider.backgroundColor = withAlpha(c, 0.85)
+      this.backdrop.borderColor = withAlpha(c, 0.7)
+    })
+  }
+
+  private setPromptAlpha(alpha: number): void {
+    this.prompt.textFill.color = withAlpha(TEXT_PRIMARY, alpha)
+  }
+
+  private startTween(key: string, duration: number, apply: (t: number) => void): void {
+    this.cancelTween(key)
+    apply(0)
+    this.tweens.push({key, elapsed: 0, duration, apply})
+  }
+
+  private cancelTween(key: string): void {
+    this.tweens = this.tweens.filter((tween) => tween.key !== key)
+  }
+
+  private stepTweens(dt: number): void {
+    if (this.tweens.length === 0) return
+    const finished: Tween[] = []
+    for (const tween of this.tweens) {
+      tween.elapsed += dt
+      const t = Math.min(tween.elapsed / tween.duration, 1)
+      tween.apply(easeOutCubic(t))
+      if (t >= 1) finished.push(tween)
+    }
+    if (finished.length > 0) this.tweens = this.tweens.filter((tween) => finished.indexOf(tween) < 0)
   }
 }

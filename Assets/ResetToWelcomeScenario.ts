@@ -11,7 +11,7 @@ export class ResetToWelcomeScenario extends Scenario {
     await choose("Curiosity Button", CURIOSITY_COPY)
     const interactor = new DefaultLeafInteractor()
     await interactor.trigger(interactable("Return Action"))
-    await sleep(200)
+    await sleep(1000)
     assertWelcome()
   }
 }
