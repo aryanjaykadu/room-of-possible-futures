@@ -13,7 +13,7 @@ metaInfo:
     []
   tags:
     []
-  lensName: Untitled
+  lensName: Possible Futures
   lensDescriptors:
     - AI_MUTATED
   lensApplicableContext:
@@ -26,7 +26,7 @@ metaInfo:
   lensClientCompatibilities:
     - Spectacles
   platformBundlesEnabled: false
-  iconHash: ""
+  iconHash: 7ffa7e9d890a8e37cf4b4617f0532f22
   videoPreviewHash: ""
   localizationsHash: ""
   fromTemplateName: Base Template
