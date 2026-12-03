@@ -13,16 +13,17 @@
 - [x] Devpost copy written (`submission-copy.md`).
 - [x] Demo script and shot list (`demo-script.md`).
 - [x] Four Preview screenshots (`devpost/screenshots/`).
+- [x] Lens name "Possible Futures" and icon set (`devpost/lens-icon.png`), saved in the project.
+- [x] Demo video rendered from a real-time Preview recording: `devpost/video/` (74 s, 1080p, subtitled and clean cuts, `.srt`). Silent; voiceover lines are in `devpost/video/voiceover-script.md`.
 - [x] Public repository: https://github.com/aryanjaykadu/room-of-possible-futures (local commits must still be pushed).
 
 ## You still need to do these
 
 1. [ ] **Test on Spectacles.** Check legibility, light brightness, comfort at 110 cm, pinch on all buttons, and whether the 0.8 s settle feels natural.
-2. [ ] **Record the demo video** with `demo-script.md` and upload it publicly.
-3. [ ] **Set a Lens icon.** The Lens Studio icon generator failed with a connection error here; sign in to Lens Studio (My Lenses > Login) and retry, or add one manually.
-4. [ ] **Push the repo:** `git push` from this folder.
-5. [ ] **Publish or share the Lens** as the rules require.
-6. [ ] **Fill in the Devpost form** from `submission-copy.md`, attach the screenshots and video, and submit before the deadline.
+2. [ ] **Record the voiceover** with `video/voiceover-script.md`, mux it into the video, and upload it publicly. (Optional: replace or add Spectacles footage.)
+3. [ ] **Push the repo:** `git push` from this folder.
+4. [ ] **Publish or share the Lens** as the rules require.
+5. [ ] **Fill in the Devpost form** from `submission-copy.md`, attach the screenshots and video, and submit before the deadline.
 
 ## Known limitations to state honestly
 

@@ -23,10 +23,10 @@
 
 ## Remaining work
 
-0. Submission steps for the author are in `hackathon-submission-checklist.md`: test on hardware, record the video, set a Lens icon (the generator failed with a connection error), push, and submit.
+0. Submission steps for the author are in `hackathon-submission-checklist.md`: test on hardware, record the voiceover for the rendered video in `video/` (see `video/voiceover-script.md`), push, and submit. The Lens name and icon are set.
 1. Check the experience on Spectacles hardware for legibility on the additive display, comfort, hover and press feedback, and whether the 0.8 s input settle feels natural. Optionally run LEAF with `onDevice: true`. Current evidence is from Lens Studio Preview only.
 2. Confirm asset/package usage rights from authoritative package sources; provenance was not independently confirmed.
-3. Optional portfolio work: record a public Preview video under three minutes. The author has confirmed eligibility for Learn AR with SPECS; re-check the FAQ before submitting. Repository: https://github.com/aryanjaykadu/room-of-possible-futures.
+3. Optional: replace the Preview demo in `video/` with Spectacles footage. The author has confirmed eligibility for Learn AR with SPECS; re-check the FAQ before submitting. Repository: https://github.com/aryanjaykadu/room-of-possible-futures.
 
 ## Safety and handling constraints
 

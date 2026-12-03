@@ -1,5 +1,7 @@
 # Demo video script (target 90 s; hard limit under 3 minutes)
 
+**Status:** a 74 s Preview cut following this script is rendered in `video/`. Its final, timecoded voiceover lines are in `video/voiceover-script.md`; use the table below only if you re-shoot (e.g. on Spectacles).
+
 Record on Spectacles if you can, because device footage is the strongest evidence. Otherwise record the Lens Studio Preview panel at full size. Voice-over lines are in quotes. Pause briefly after each pinch: presses within 0.8 s of a change are intentionally ignored.
 
 | Time | Shot | Action | Voice-over |

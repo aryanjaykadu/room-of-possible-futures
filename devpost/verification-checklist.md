@@ -25,7 +25,7 @@
 - [ ] Lens icon: Lens Studio's icon generator returned a connection error, probably because no one is signed in. Not set.
 - [ ] Spectacles hardware legibility, comfort, hand interaction, and whether the input-settle window feels natural.
 - [x] Public GitHub repository created and pushed: https://github.com/aryanjaykadu/room-of-possible-futures
-- [ ] Usable public demo video: **not recorded**. A prior capture test was of the wrong window and is not suitable.
+- [x] Demo video: real-time recording of the Lens Studio Preview panel, edited to 74 s at 1080p with burned-in captions (`video/`). Captions were spot-checked against the footage at 15, 39.5, 55 and 71 s and match the states shown. Silent; not yet uploaded.
 - [ ] Devpost submission: **not submitted yet**. The author has confirmed eligibility; see `hackathon-submission-checklist.md` for the remaining steps.
 
 ## Bugs found and fixed in this pass
@@ -39,4 +39,4 @@ Lens Studio Preview interaction is observed; real device interaction is not. On 
 
 ## Release status
 
-The Lens and the submission materials are prepared, and the public repository is live (new commits still need pushing). 7/7 LEAF Preview checks pass; hardware behaviour is unverified, package/HDR provenance is uncertain, and no usable video was recorded.
+The Lens and the submission materials are prepared, and the public repository is live (new commits still need pushing). 7/7 LEAF Preview checks pass; hardware behaviour is unverified, package/HDR provenance is uncertain, and the demo video is rendered but still needs the author's voiceover and upload.
