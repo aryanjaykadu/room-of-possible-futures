@@ -24,6 +24,10 @@ When the Lens opens, three soft lights float in the room above a calm reflection
 
 *Back / start over* returns the lights to their places. The framing line is "A possibility, never a prediction."
 
+## Who it's for
+
+Anyone wearing Spectacles who has half a minute between things and wants a softer reset than another screen: before a meeting, after a long day, or while waiting for the kettle. It asks for no account, no data and no commitment, so it suits people who are wary of wellness apps that track, score or nudge them.
+
 ## How we built it
 
 - **Lens Studio 5.25, Specs target, TypeScript.** The whole experience is built at runtime from code. Apart from the UIKit and InteractionKit packages, it uses no textures, meshes or audio assets.
